@@ -1,0 +1,22 @@
+{
+  "name": "@escoba/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@escoba/bot-ai": "workspace:*",
+    "@escoba/game-core": "workspace:*",
+    "@escoba/protocol": "workspace:*",
+    "@escoba/shared": "workspace:*",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
