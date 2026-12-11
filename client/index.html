@@ -1,0 +1,267 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Escoba de 15</title>
+  <meta name="description" content="Juego de cartas La Escoba de 15 - modo local y online.">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <section id="home-screen" class="home-screen" aria-label="Pantalla de inicio">
+      <div class="home-content">
+        <div id="homeFan" class="home-fan" aria-label="Cartas decorativas" aria-hidden="true">
+          <!-- Cartas decorativas renderizadas por JS -->
+        </div>
+
+        <p class="home-kicker">Juego de cartas tradicional</p>
+        <h1 class="home-title">ESCOBA</h1>
+        <p class="home-subtitle">La Escoba de 15</p>
+
+        <nav class="home-menu" aria-label="Menú principal">
+          <button id="btnPlay" class="btn home-btn home-btn-primary" type="button">JUGAR</button>
+          <button id="btnMultiplayer" class="btn home-btn home-btn-secondary" type="button">MULTIJUGADOR</button>
+          <button id="btnSettings" class="btn home-btn home-btn-secondary" type="button">CONFIGURACIÓN</button>
+          <button id="btnHelp" class="btn home-btn home-btn-secondary" type="button">AYUDA</button>
+        </nav>
+
+        <p class="home-meta">Meta: <strong id="homeMetaLabel">15</strong> puntos</p>
+      </div>
+    </section>
+
+    <section id="game-screen" class="game-screen hidden" aria-label="Tablero de juego" aria-hidden="true">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">&#127137;</span>
+          <div>
+            <p class="brand-title">La Escoba <span class="brand-accent">de 15</span></p>
+            <p class="brand-subtitle" id="modeSubtitle">Modo local (vs CPU)</p>
+          </div>
+        </div>
+
+        <div class="scoreboard" aria-label="Marcador">
+          <div class="score-pill">
+            <span class="score-label">Ronda</span>
+            <strong id="roundNumber">1</strong>
+          </div>
+          <div class="score-pill">
+            <span class="score-label">Meta</span>
+            <strong id="targetScore">15</strong>
+          </div>
+          <div class="score-pill score-pill-wide">
+            <span class="score-label">Marcador</span>
+            <strong id="scoreLine">Tú 0 - CPU 0</strong>
+          </div>
+          <div class="score-pill">
+            <span class="score-label">Sala</span>
+            <strong id="roomCode">LOCAL</strong>
+          </div>
+          <div class="score-pill score-pill-wide">
+            <span class="score-label">Conexión</span>
+            <strong id="connectionStatus" class="conn-status is-local"><span class="conn-dot is-local" aria-hidden="true"></span><span class="conn-text">Local</span></strong>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="nextRoundBtn" class="btn btn-secondary" type="button" hidden>Siguiente ronda</button>
+          <button id="restartBtn" class="btn btn-ghost" type="button">Salir / Reiniciar</button>
+        </div>
+      </header>
+
+      <main class="board" id="board">
+        <section class="opponents" id="opponentsArea" aria-label="Rivales">
+          <!-- Renderizado por JS -->
+        </section>
+
+        <section class="table-area" aria-label="Mesa">
+          <div class="table-rail">
+            <div class="deck" aria-label="Mazo">
+              <div class="deck-stack" aria-hidden="true">
+                <div class="deck-card"></div>
+                <div class="deck-card"></div>
+                <div class="deck-card"></div>
+              </div>
+              <div class="deck-meta">
+                <span class="deck-label">Mazo</span>
+                <strong id="deckCount">40</strong>
+              </div>
+            </div>
+
+            <div class="table-center">
+              <p class="area-label">Mesa</p>
+              <div id="tableCards" class="cards-row table-cards" aria-label="Cartas en la mesa" aria-live="polite">
+                <!-- Cartas de mesa -->
+              </div>
+              <p id="tableHint" class="table-hint">Selecciona una carta de tu mano y las cartas de la mesa que sumen 15.</p>
+            </div>
+
+            <div class="turn-panel">
+              <p class="area-label">Turno</p>
+              <p id="turnIndicator" class="turn-indicator">-</p>
+              <div class="sum-panel" aria-live="polite">
+                <span class="sum-label">Suma</span>
+                <strong id="sumValue" class="sum-value">-</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="player-area" id="playerArea" aria-label="Tu mano">
+          <div class="player-header">
+            <div class="player-identity">
+              <div class="player-avatar" aria-hidden="true">Tú</div>
+              <div>
+                <p class="player-name">Tú <span id="playerRoleBadge" class="role-badge">Mano</span></p>
+                <p class="player-meta">
+                  <span>Pozo: <strong id="playerCapturedCount">0</strong></span>
+                  <span class="meta-sep">·</span>
+                  <span>Escobas: <strong id="playerEscobas">0</strong></span>
+                </p>
+              </div>
+            </div>
+
+            <div class="action-area">
+              <p id="actionHelp" class="action-help">Elige una carta de tu mano.</p>
+              <button id="playBtn" class="btn btn-primary" type="button" disabled>Elige una carta</button>
+            </div>
+          </div>
+
+          <div class="hand-wrap">
+            <p class="area-label">Tu mano</p>
+            <div id="playerHand" class="cards-row hand-cards" aria-label="Cartas en tu mano">
+              <!-- Cartas del jugador -->
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <div id="banner" class="banner" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="modalOverlay" class="modal-overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <p class="modal-eyebrow" id="modalEyebrow">Resumen</p>
+        <h2 class="modal-title" id="modalTitle">Fin de ronda</h2>
+        <div id="modalBody" class="modal-body"></div>
+        <div class="modal-actions">
+          <button id="modalSecondaryBtn" class="btn btn-ghost" type="button">Salir / Reiniciar</button>
+          <button id="modalPrimaryBtn" class="btn btn-primary" type="button">Siguiente ronda</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settingsOverlay" class="modal-overlay" hidden>
+      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <p class="modal-eyebrow">Configuración</p>
+        <h2 class="modal-title" id="settingsTitle">Ajustes de partida</h2>
+        <div class="modal-body">
+          <p>Define la meta de puntos para las partidas locales (y servirá como base para la configuración online).</p>
+          <label class="field" for="settingsTargetScore">
+            <span>Meta de puntos</span>
+            <select id="settingsTargetScore">
+              <option value="15">15 puntos</option>
+              <option value="21">21 puntos</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button id="settingsCancelBtn" class="btn btn-ghost" type="button">Cancelar</button>
+          <button id="settingsSaveBtn" class="btn btn-primary" type="button">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="playOptionsOverlay" class="modal-overlay" hidden>
+      <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="playOptionsTitle">
+        <p class="modal-eyebrow">Partida local</p>
+        <h2 class="modal-title" id="playOptionsTitle">¿Contra cuántos bots?</h2>
+        <div class="modal-body">
+          <p>Elige la cantidad de rivales para esta partida.</p>
+          <div class="choice-group" role="radiogroup" aria-label="Cantidad de bots">
+            <label class="choice-card">
+              <input type="radio" name="botCount" value="1" checked>
+              <span class="choice-card-body">
+                <strong>1 bot</strong>
+                <span>Partida clásica (2 jugadores).</span>
+              </span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="botCount" value="3">
+              <span class="choice-card-body">
+                <strong>3 bots</strong>
+                <span>Mesa completa (4 jugadores).</span>
+              </span>
+            </label>
+          </div>
+          <p class="play-options-meta">Meta actual: <strong id="playOptionsMeta">2 jugadores (tú + 1 bot)</strong></p>
+        </div>
+        <div class="modal-actions">
+          <button id="playOptionsCancelBtn" class="btn btn-ghost" type="button">Cancelar</button>
+          <button id="playOptionsStartBtn" class="btn btn-primary" type="button">Empezar partida</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="onlineOverlay" class="modal-overlay" hidden>
+      <div class="modal online-modal" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
+        <p class="modal-eyebrow">Multijugador online</p>
+        <h2 class="modal-title" id="onlineTitle">Sala online</h2>
+        <div class="modal-body">
+          <p>Crea una sala o únete con un código. La partida se sincroniza por WebSocket (Durable Object).</p>
+
+          <label class="field field-stack" for="onlineName">
+            <span>Tu nombre</span>
+            <input id="onlineName" class="text-input" type="text" maxlength="18" placeholder="Ej: Ana" autocomplete="nickname">
+          </label>
+
+          <div class="online-actions-grid">
+            <button id="createRoomBtn" class="btn btn-primary" type="button">Crear sala</button>
+            <div class="join-row">
+              <input id="joinRoomCode" class="text-input text-input-code" type="text" maxlength="4" placeholder="CÓDIGO" autocomplete="off" spellcheck="false">
+              <button id="joinRoomBtn" class="btn btn-secondary" type="button">Unirse</button>
+            </div>
+          </div>
+
+          <p id="onlineStatus" class="online-status" aria-live="polite">Sin conexión.</p>
+
+          <div id="onlineRoomPanel" class="online-room-panel" hidden>
+            <div class="online-room-header">
+              <div>
+                <p class="online-room-label">Código de sala</p>
+                <p id="onlineRoomCode" class="online-room-code">----</p>
+              </div>
+              <div class="online-room-meta">
+                <span id="onlineRoomPhase">Lobby</span>
+              </div>
+            </div>
+
+            <div class="field field-stack">
+              <span>Jugadores en sala</span>
+              <ul id="onlinePlayersList" class="online-players-list" aria-live="polite"></ul>
+            </div>
+
+            <label class="field" for="onlineTargetScore">
+              <span>Meta (anfitrión)</span>
+              <select id="onlineTargetScore">
+                <option value="15" selected>15 puntos</option>
+                <option value="21">21 puntos</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="onlineLeaveBtn" class="btn btn-ghost" type="button">Salir</button>
+          <button id="onlineStartBtn" class="btn btn-primary" type="button" hidden disabled>Iniciar partida</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="noscript">Esta maqueta necesita JavaScript habilitado.</p>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
