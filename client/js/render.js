@@ -1,8 +1,8 @@
 ﻿const SUIT_SYMBOLS = {
-  oros: '\u25C6',
-  copas: '\u2665',
-  espadas: '\u2660',
-  bastos: '\u2663',
+  oros: '●',
+  copas: '●',
+  espadas: '●',
+  bastos: '●',
 };
 
 const SUIT_LABELS = {
@@ -48,7 +48,7 @@ function pipMarkup(card) {
   const count = card.rank;
   const pips = [];
   for (let i = 0; i < count; i += 1) {
-    pips.push(`<span class="pip" aria-hidden="true">${escapeHtml(SUIT_SYMBOLS[card.suit] || '\u2022')}</span>`);
+    pips.push(`<span class="pip" aria-hidden="true">${suitIcon(card.suit)}</span>`);
   }
   return `<div class="card-pips count-${count}">${pips.join('')}</div>`;
 }
@@ -103,12 +103,12 @@ export function renderCard(card, options = {}) {
       <div class="card-face">
         <div class="card-corner card-corner-top">
           <span class="card-rank">${card.rank}</span>
-          <span class="card-suit-small" aria-hidden="true">${escapeHtml(SUIT_SYMBOLS[card.suit] || '')}</span>
+          <span class="card-suit-small" aria-hidden="true">${suitIcon(card.suit)}</span>
         </div>
         ${pipMarkup(card)}
         <div class="card-corner card-corner-bottom" aria-hidden="true">
           <span class="card-rank">${card.rank}</span>
-          <span class="card-suit-small">${escapeHtml(SUIT_SYMBOLS[card.suit] || '')}</span>
+          <span class="card-suit-small">${suitIcon(card.suit)}</span>
         </div>
       </div>
     </div>`;
@@ -275,6 +275,9 @@ export function render(state) {
 
   const nextRoundBtn = document.getElementById('nextRoundBtn');
   nextRoundBtn.hidden = state.phase !== 'round_summary';
+
+  const restartBtn = document.getElementById('restartBtn');
+  if (restartBtn) restartBtn.hidden = state.mode === 'online';
 }
 
 let bannerTimer = null;
@@ -303,7 +306,7 @@ export function showModal({ eyebrow = '', title = '', bodyHtml = '', primary = n
     primaryBtn.hidden = !primary;
   }
   if (secondaryBtn) {
-    secondaryBtn.textContent = secondary?.label || 'Salir / Reiniciar';
+    secondaryBtn.textContent = secondary?.label || 'Salir';
     secondaryBtn.disabled = !!secondary?.disabled;
     secondaryBtn.hidden = !secondary;
   }

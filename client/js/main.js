@@ -6,7 +6,7 @@ import {
   calculateRoundScores,
   awardRemainingTableCards,
 } from '../shared/rules.js';
-import { render, showBanner, showModal, hideModal, renderRoundSummary, getWinners } from './render.js';
+import { render, renderCard, showBanner, showModal, hideModal, renderRoundSummary, getWinners } from './render.js';
 import { RoomSocket } from './ws.js';
 
 const HUMAN_ID = 'human';
@@ -228,6 +228,13 @@ function onRestart() {
   startNewRound();
 }
 
+function onExit() {
+  busy = false;
+  hideModal();
+  if (mode === 'online') { leaveOnlineRoom(); return; }
+  goHome();
+}
+
 function onNextRound() {
   if (busy) return;
   hideModal();
@@ -431,20 +438,16 @@ function onPlayClick() {
 function renderHomeFan() {
   const el = document.getElementById('homeFan');
   if (!el) return;
-  const suits = ['oros','copas','espadas','bastos','oros'];
-  const ranks = [1,7,12,3,5];
-  const symbols = { oros: '♦', copas: '♥', espadas: '♠', bastos: '♣' };
-  el.innerHTML = ranks.map((rank, i) => {
-    const suit = suits[i];
-    const rot = (-18 + i * 9);
-    const x = (i - 2) * 26;
-    const y = Math.abs(i - 2) * 6;
-    return '<div class="fan-card" style="transform: translateX(' + x + 'px) translateY(' + y + 'px) rotate(' + rot + 'deg)">' +
-      '<div class="fan-card-inner suit-' + suit + '">' +
-        '<span class="fan-rank">' + rank + '</span>' +
-        '<span class="fan-suit">' + (symbols[suit] || '') + '</span>' +
-      '</div></div>';
-  }).join('');
+  const cards = [
+    { id: '7-oros', suit: 'oros', rank: 7, value: 7 },
+    { id: '10-oros', suit: 'oros', rank: 10, value: 8 },
+  ];
+  const classes = ['home-fan-left', 'home-fan-right'];
+  el.innerHTML = cards.map((card, i) => renderCard(card, {
+    extraClass: `home-fan-card ${classes[i]}`,
+    selectable: false,
+    disabled: false,
+  })).join('');
 }
 
 function updateHomeMeta() {
@@ -936,6 +939,7 @@ function setupEvents() {
 
   document.getElementById('playBtn').addEventListener('click', onPlayClick);
   document.getElementById('restartBtn').addEventListener('click', onRestart);
+  document.getElementById('exitBtn').addEventListener('click', onExit);
   document.getElementById('nextRoundBtn').addEventListener('click', onNextRound);
 
   // Modal buttons: handlers are assigned dynamically when showing modal.
