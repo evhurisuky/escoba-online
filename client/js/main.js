@@ -371,6 +371,76 @@ function chooseBotMove(bot) {
   return { playedCardId: best.playedCardId, selectedTableCardIds: best.selectedTableCardIds };
 }
 
+function computeActionState(human) {
+  const playedCard = (human.hand || []).find((c) => c.id === state.selectedHandCardId);
+  if (!playedCard) return { label: 'Elige una carta', disabled: true, help: 'Selecciona una carta de tu mano para jugarla.' };
+  const selectedIds = state.selectedTableCardIds || [];
+  if (selectedIds.length === 0) {
+    return { label: 'Descartar carta', disabled: false, help: 'Vas a tirar la carta a la mesa (la captura es opcional).' };
+  }
+  const selectedCards = selectedIds.map((id) => (state.table || []).find((c) => c.id === id)).filter(Boolean);
+  const sum = playedCard.value + selectedCards.reduce((s, c) => s + c.value, 0);
+  if (sum !== 15) return { label: 'La suma debe ser 15', disabled: true, help: `La suma actual es ${sum}. Ajusta la selección.` };
+  const willSweep = selectedCards.length === (state.table || []).length;
+  const handCounts = (state.players || []).map((p) => (Array.isArray(p.hand) ? p.hand.length : (p.handCount ?? 0)));
+  const totalHandCards = handCounts.reduce((acc, n) => acc + n, 0);
+  const isLastPlayOfRound = (state.deckCount ?? 0) === 0 && totalHandCards === 1;
+  if (willSweep && !isLastPlayOfRound) return { label: 'Hacer Escoba!', disabled: false, help: 'Capturas todas las cartas y haces escoba.', isEscoba: true };
+  if (willSweep && isLastPlayOfRound) return { label: 'Capturar 15!', disabled: false, help: 'Capturas todas las cartas (última jugada: no cuenta como escoba).' };
+  return { label: 'Capturar 15!', disabled: false, help: 'Captura las cartas seleccionadas.' };
+}
+
+function updateSelectionUI() {
+  const human = getPlayer(myHumanId());
+  if (!state || !human) return;
+  const selectedHandId = state.selectedHandCardId || null;
+  const selectedTable = new Set(state.selectedTableCardIds || []);
+
+  document.querySelectorAll('#playerHand .card[data-card-id]').forEach((el) => {
+    const selected = el.dataset.cardId === selectedHandId;
+    el.classList.toggle('selected', selected);
+    if (el.getAttribute('role') === 'button') el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+
+  const canSelectTable = state.phase === 'playing' && state.turnPlayerId === human.id && !!selectedHandId;
+  document.querySelectorAll('#tableCards .card[data-card-id]').forEach((el) => {
+    const selected = selectedTable.has(el.dataset.cardId);
+    el.classList.toggle('selected', selected);
+    el.classList.toggle('selectable', canSelectTable);
+    el.classList.toggle('disabled', !canSelectTable);
+    el.setAttribute('tabindex', canSelectTable ? '0' : '-1');
+    el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    if (canSelectTable) el.removeAttribute('aria-disabled'); else el.setAttribute('aria-disabled', 'true');
+  });
+
+  const playedCard = (human.hand || []).find((c) => c.id === selectedHandId) || null;
+  let sumText = '-';
+  let sumClass = 'sum-value';
+  if (playedCard) {
+    let tableSum = 0;
+    for (const id of selectedTable) {
+      const c = (state.table || []).find((tc) => tc.id === id);
+      if (c) tableSum += c.value;
+    }
+    const total = playedCard.value + tableSum;
+    if (selectedTable.size === 0) { sumText = String(playedCard.value); }
+    else if (total === 15) { sumText = '15 = OK'; sumClass += ' is-ok'; }
+    else { sumText = String(total); if (total > 15) sumClass += ' is-over'; }
+  }
+  const sumEl = document.getElementById('sumValue');
+  if (sumEl) { sumEl.textContent = sumText; sumEl.className = sumClass; }
+
+  const action = computeActionState(human);
+  const playBtn = document.getElementById('playBtn');
+  if (playBtn) {
+    playBtn.textContent = action.label;
+    playBtn.disabled = !!action.disabled;
+    playBtn.className = `btn ${action.isEscoba ? 'btn-primary escoba-btn' : 'btn-primary'}`;
+  }
+  const helpEl = document.getElementById('actionHelp');
+  if (helpEl) helpEl.textContent = action.help || '';
+}
+
 function onHandCardClick(cardId) {
   if (busy || !state || state.phase !== 'playing') return;
   const human = getPlayer(myHumanId());
@@ -382,7 +452,7 @@ function onHandCardClick(cardId) {
     state.selectedHandCardId = cardId;
     state.selectedTableCardIds = [];
   }
-  renderLocal();
+  updateSelectionUI();
 }
 
 function onTableCardClick(cardId) {
@@ -397,7 +467,7 @@ function onTableCardClick(cardId) {
   } else {
     state.selectedTableCardIds = [...(state.selectedTableCardIds || []), cardId];
   }
-  renderLocal();
+  updateSelectionUI();
 }
 
 function onPlayClick() {

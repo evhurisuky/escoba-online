@@ -692,13 +692,26 @@ p { margin: 0; }
   box-shadow: 0 10px 18px rgba(0,0,0,0.34);
 }
 .hand-cards .card.selectable:hover { transform: translateY(-14px); }
-.card.selected {
-  transform: translateY(-16px);
-  box-shadow: 0 0 0 3px var(--gold), 0 14px 24px rgba(0,0,0,0.4);
-  z-index: 2;
+.card.selected,
+.card.selected:hover,
+.card.selectable.selected:hover,
+.hand-cards .card.selectable.selected,
+.hand-cards .card.selectable.selected:hover {
+  transform: translateY(-18px);
+  box-shadow: 0 0 0 3px var(--gold), 0 14px 24px rgba(0,0,0,0.42);
+  z-index: 3;
 }
-.table-cards .card.selected {
-  transform: translateY(-10px);
+.hand-cards .card.selected,
+.hand-cards .card.selected:hover,
+.hand-cards .card.selectable.selected,
+.hand-cards .card.selectable.selected:hover {
+  transform: translateY(-22px);
+}
+.table-cards .card.selected,
+.table-cards .card.selected:hover,
+.table-cards .card.selectable.selected,
+.table-cards .card.selectable.selected:hover {
+  transform: translateY(-12px);
   box-shadow: 0 0 0 3px #7fd3ff, 0 12px 20px rgba(0,0,0,0.38);
 }
 .card.disabled {
@@ -964,7 +977,10 @@ p { margin: 0; }
 @media (max-width: 420px) {
   :root { --card-w: clamp(56px, 21vw, 74px); }
   .cards-row { gap: 6px 8px; }
-  .hand-cards .card.selected { transform: translateY(-12px); }
+  .hand-cards .card.selected,
+  .hand-cards .card.selected:hover,
+  .hand-cards .card.selectable.selected,
+  .hand-cards .card.selectable.selected:hover { transform: translateY(-14px); }
   .action-area { flex-direction: column; align-items: stretch; }
   .action-help { text-align: center; max-width: none; }
   .btn-primary { width: 100%; }
@@ -1232,10 +1248,7 @@ p { margin: 0; }
   50%      { box-shadow: 0 0 0 1px rgba(216,180,90,0.25), 0 0 14px rgba(216,180,90,0.18); }
 }
 
-.hand-cards .card { animation: card-deal 220ms ease-out both; }
-.table-cards .card { animation: card-deal 180ms ease-out both; }
-.table-cards .card.just-played { animation: card-deal 180ms ease-out both, card-capture 650ms ease-out 120ms 1; }
-.table-cards.captured-pulse .card { animation: card-capture 550ms ease-out 1; }
+/* Animaciones de cartas desactivadas para evitar parpadeo y conflictos con selección */
 
 .banner.escoba.show {
   animation: escoba-pop 700ms cubic-bezier(.2,1.2,.4,1) both;
@@ -1278,7 +1291,7 @@ p { margin: 0; }
 .opponent-name .conn-dot { margin-right: 6px; vertical-align: middle; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hand-cards .card, .table-cards .card, .banner.escoba.show,
+  .banner.escoba.show,
   .turn-indicator.is-player, .opponent-card.is-active,
   .conn-dot.is-reconnecting, .conn-status.is-reconnecting .conn-dot {
     animation: none !important;
