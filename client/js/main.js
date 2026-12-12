@@ -673,7 +673,7 @@ function renderOnlineLobby(serverState) {
     } else {
       list.innerHTML = players.map((p, idx) => {
         const tags = [];
-        if (idx === 0) tags.push('anfitri?n');
+        if (idx === 0) tags.push('anfitrión');
         if (p.id === myOnlineId) tags.push('tú');
         if (p.connected === false) tags.push('desconectado');
         return '<li><span>' + escapeHtmlText(p.name) + '</span><span class="muted">' + (tags.join(' · ') || 'conectado') + '</span></li>';
