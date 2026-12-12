@@ -681,7 +681,10 @@ function renderOnlineLobby(serverState) {
     }
   }
   if (panel) panel.hidden = false;
-  if (startBtn) startBtn.disabled = !canStart;
+  if (startBtn) {
+    startBtn.hidden = !(mode === 'online' && phase === 'lobby');
+    startBtn.disabled = !canStart;
+  }
 }
 
 function getOnlineName() {

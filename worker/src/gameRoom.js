@@ -78,7 +78,7 @@ function getPlayerIndex(state, playerId) {
 function nextTurnPlayerId(state, fromPlayerId) {
   const idx = getPlayerIndex(state, fromPlayerId);
   if (idx < 0 || state.players.length === 0) return null;
-  return state.players[(idx + 1) % state.players.length].id;
+  return state.players[(idx - 1 + state.players.length) % state.players.length].id;
 }
 
 function isRoundOver(state) {
