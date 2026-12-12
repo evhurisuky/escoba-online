@@ -31,10 +31,17 @@ function loadTargetScore() {
   try { const n = Number(localStorage.getItem(TARGET_KEY)); return n === 21 ? 21 : 15; } catch { return 15; }
 }
 function saveTargetScore(v) { selectedTargetScore = v === 21 ? 21 : 15; try { localStorage.setItem(TARGET_KEY, String(selectedTargetScore)); } catch {} }
-function loadBotCount() {
-  try { const n = Number(localStorage.getItem(BOT_COUNT_KEY)); return n === 3 ? 3 : 1; } catch { return 1; }
+function normalizeBotCount(v) {
+  const n = Number(v);
+  return (n === 2 || n === 3) ? n : 1;
 }
-function saveBotCount(v) { selectedBotCount = v === 3 ? 3 : 1; try { localStorage.setItem(BOT_COUNT_KEY, String(selectedBotCount)); } catch {} }
+function loadBotCount() {
+  try { return normalizeBotCount(localStorage.getItem(BOT_COUNT_KEY)); } catch { return 1; }
+}
+function saveBotCount(v) {
+  selectedBotCount = normalizeBotCount(v);
+  try { localStorage.setItem(BOT_COUNT_KEY, String(selectedBotCount)); } catch {}
+}
 function loadOnlineName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } }
 function saveOnlineName(name) { try { localStorage.setItem(NAME_KEY, name); } catch {} }
 function loadOnlineSession() {
@@ -62,7 +69,7 @@ function buildPlayers(botCount = selectedBotCount) {
     id: HUMAN_ID, name: 'Tú', isHuman: true, hand: [], capturedCards: [], capturedCount: 0,
     escobasRound: 0, scoreTotal: 0, isDealer: false, isHand: false, connected: true,
   }];
-  const n = botCount === 3 ? 3 : 1;
+  const n = normalizeBotCount(botCount);
   for (let i = 0; i < n; i += 1) {
     players.push({
       id: 'cpu' + (i + 1), name: n === 1 ? 'CPU' : ('CPU ' + (i + 1)), isHuman: false,
@@ -74,9 +81,10 @@ function buildPlayers(botCount = selectedBotCount) {
 }
 
 function initialState(targetScore = selectedTargetScore, botCount = selectedBotCount) {
+  const n = normalizeBotCount(botCount);
   return {
     phase: 'lobby', mode: 'local', roomCode: 'LOCAL', connectionStatus: 'local',
-    targetScore, botCount: botCount === 3 ? 3 : 1, round: 0, deck: [], deckCount: 0, table: [],
+    targetScore, botCount: n, round: 0, deck: [], deckCount: 0, table: [],
     turnPlayerId: HUMAN_ID, lastCapturerId: null, players: buildPlayers(botCount),
     selectedHandCardId: null, selectedTableCardIds: [], message: '',
   };
