@@ -92,7 +92,7 @@ function initialState(targetScore = selectedTargetScore, botCount = selectedBotC
 
 function getPlayer(id) { return (state.players || []).find((p) => p.id === id) || null; }
 function getPlayerIndex(id) { return (state.players || []).findIndex((p) => p.id === id); }
-function nextPlayerId(id) { const idx = getPlayerIndex(id); if (idx < 0) return state.players[0]?.id; return state.players[(idx + 1) % state.players.length].id; }
+function nextPlayerId(id) { const idx = getPlayerIndex(id); if (idx < 0) return state.players[0]?.id; return state.players[(idx - 1 + state.players.length) % state.players.length].id; }
 function syncCounts() { for (const p of state.players) { p.capturedCount = (p.capturedCards || []).length; p.handCount = (p.hand || []).length; } state.deckCount = (state.deck || []).length; }
 
 function resetRoundFlags() {
