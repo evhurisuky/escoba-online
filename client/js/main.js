@@ -977,6 +977,7 @@ function openMultiplayerLobby() {
   renderOnlineLobby(null);
   setOnlineStatus('Creá una sala o unite con un código.');
   showOnlineOverlay(true);
+  document.getElementById('onlineName')?.focus();
 }
 
 function showHelp() {
