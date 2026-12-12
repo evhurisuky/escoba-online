@@ -879,7 +879,8 @@ function handleOnlineStateUi(serverState) {
     showGameScreen();
   }
 
-  if ((phase === 'round_summary' || phase === 'game_over') && serverState.roundScores) {
+  const hasRoundSummary = !!(serverState.roundSummary?.scores?.length || serverState.roundScores?.length);
+  if ((phase === 'round_summary' || phase === 'game_over') && hasRoundSummary) {
     showOnlineRoundSummary(serverState, phase === 'game_over');
   } else if (phase === 'playing') {
     hideModal();

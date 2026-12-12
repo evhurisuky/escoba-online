@@ -327,7 +327,7 @@ export class GameRoom {
         throw new Error('La partida ya comenzó y no se encontró tu asiento para reconectar.');
       }
       if (this.state.players.length >= MAX_PLAYERS) {
-        throw new Error('La sala está llena (mÃ¡ximo 4 jugadores).');
+        throw new Error('La sala está llena (máximo 4 jugadores).');
       }
       player = {
         id: nowId(),
