@@ -586,6 +586,8 @@ function openPlayOptions() {
   const botCount = String(selectedBotCount);
   const input = document.querySelector('input[name="botCount"][value="' + botCount + '"]');
   if (input) input.checked = true;
+  const targetSelect = document.getElementById('localTargetScore');
+  if (targetSelect) targetSelect.value = String(selectedTargetScore);
   updatePlayOptionsMeta();
   const ov = document.getElementById('playOptionsOverlay');
   ov.hidden = false;
@@ -608,7 +610,9 @@ function updatePlayOptionsMeta() {
 function onStartLocalGame() {
   const chosen = document.querySelector('input[name="botCount"]:checked');
   const botCount = Number(chosen?.value || selectedBotCount);
+  const target = Number(document.getElementById('localTargetScore')?.value || 15);
   saveBotCount(botCount);
+  saveTargetScore(target);
   closePlayOptions();
   busy = false;
   hideModal();
@@ -978,6 +982,8 @@ function openMultiplayerLobby() {
   if (nameInput && !nameInput.value) nameInput.value = session.name || loadOnlineName() || '';
   const codeInput = document.getElementById('joinRoomCode');
   if (codeInput && !codeInput.value && session.roomCode) codeInput.value = session.roomCode;
+  const targetSelect = document.getElementById('onlineTargetScore');
+  if (targetSelect) targetSelect.value = String(selectedTargetScore);
   renderOnlineLobby(null);
   setOnlineStatus('Creá una sala o unite con un código.');
   showOnlineOverlay(true);

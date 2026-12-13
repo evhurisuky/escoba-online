@@ -204,9 +204,18 @@
           </div>
           <p class="play-options-meta">Meta actual: <strong id="playOptionsMeta">2 jugadores (tú + 1 bot)</strong></p>
         </div>
-        <div class="modal-actions">
-          <button id="playOptionsCancelBtn" class="btn btn-ghost" type="button">Cancelar</button>
-          <button id="playOptionsStartBtn" class="btn btn-primary" type="button">Empezar partida</button>
+        <div class="modal-actions local-modal-actions">
+          <label class="field local-target-field" for="localTargetScore">
+            <span>Meta</span>
+            <select id="localTargetScore">
+              <option value="15">15 puntos</option>
+              <option value="21">21 puntos</option>
+            </select>
+          </label>
+          <div class="local-modal-buttons">
+            <button id="playOptionsCancelBtn" class="btn btn-ghost" type="button">Cancelar</button>
+            <button id="playOptionsStartBtn" class="btn btn-primary" type="button">Empezar partida</button>
+          </div>
         </div>
       </div>
     </div>
@@ -251,9 +260,18 @@
 
           </div>
         </div>
-        <div class="modal-actions">
-          <button id="onlineLeaveBtn" class="btn btn-ghost" type="button">Salir</button>
-          <button id="onlineStartBtn" class="btn btn-primary" type="button" hidden disabled>Iniciar partida</button>
+        <div class="modal-actions online-modal-actions">
+          <label class="field online-target-field" for="onlineTargetScore">
+            <span>Meta</span>
+            <select id="onlineTargetScore">
+              <option value="15">15 puntos</option>
+              <option value="21">21 puntos</option>
+            </select>
+          </label>
+          <div class="online-modal-buttons">
+            <button id="onlineLeaveBtn" class="btn btn-ghost" type="button">Salir</button>
+            <button id="onlineStartBtn" class="btn btn-primary" type="button" hidden disabled>Iniciar partida</button>
+          </div>
         </div>
       </div>
     </div>

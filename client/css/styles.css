@@ -819,6 +819,46 @@ p { margin: 0; }
   margin-top: 20px;
   flex-wrap: wrap;
 }
+.local-modal-actions {
+  justify-content: space-between;
+}
+.local-modal-actions .local-target-field {
+  margin: 0;
+}
+.local-modal-actions .local-target-field > span {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.local-modal-actions .local-target-field select {
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+.local-modal-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.online-modal-actions {
+  justify-content: space-between;
+}
+.online-modal-actions .online-target-field {
+  margin: 0;
+}
+.online-modal-actions .online-target-field > span {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.online-modal-actions .online-target-field select {
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+.online-modal-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .modal .btn-ghost {
   color: #5a5040;
   border-color: #cfc4a8;
