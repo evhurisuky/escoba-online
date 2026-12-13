@@ -112,8 +112,12 @@ function getHandPlayer() { return state.players.find((p) => p.isHand) || state.p
 function getDealerPlayer() { return state.players.find((p) => p.isDealer) || state.players[0]; }
 
 function dealCardsToPlayers(count) {
+  const handIndex = state.players.indexOf(getHandPlayer());
+  const orderedPlayers = state.players.map((_, i) =>
+    state.players[(handIndex - i + state.players.length) % state.players.length]
+  );
   for (let r = 0; r < count; r += 1) {
-    for (const p of state.players) {
+    for (const p of orderedPlayers) {
       if (state.deck.length === 0) return;
       p.hand.push(state.deck.shift());
     }
